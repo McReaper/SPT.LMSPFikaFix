@@ -1,11 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>LMSPFikaFix</AssemblyName>
     <RootNamespace>LMSPFikaFix</RootNamespace>
     <Nullable>disable</Nullable>
-    <Version>1.0.0</Version>
+    <Version>2.0.0</Version>
     <LangVersion>latest</LangVersion>
     <Deterministic>true</Deterministic>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
@@ -15,8 +15,8 @@
 
   <!-- Root of your SPT install. Override with: dotnet build -p:SPTPath="C:\SPT" -->
   <PropertyGroup>
-    <SPTPath Condition=" '$(SPTPath)' == '' ">C:\spt 4.1.6</SPTPath>
-    <ManagedPath>$(SPTPath)\EscapeFromTarkov_Data\Managed</ManagedPath>
+    <SPTPath Condition=" '$(SPTPath)' == '' ">C:\SPT 5.0</SPTPath>
+    <InteropPath>$(SPTPath)\BepInEx\interop</InteropPath>
   </PropertyGroup>
 
   <!-- No reference to Fika or LMSP: the fix only uses the game's own types. -->
@@ -25,40 +25,64 @@
       <HintPath>$(SPTPath)\BepInEx\core\0Harmony.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="BepInEx">
-      <HintPath>$(SPTPath)\BepInEx\core\BepInEx.dll</HintPath>
+    <Reference Include="BepInEx.Core">
+      <HintPath>$(SPTPath)\BepInEx\core\BepInEx.Core.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="spt-reflection">
-      <HintPath>$(SPTPath)\BepInEx\plugins\spt\spt-reflection.dll</HintPath>
+    <Reference Include="BepInEx.Unity.Common">
+      <HintPath>$(SPTPath)\BepInEx\core\BepInEx.Unity.Common.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="BepInEx.Unity.IL2CPP">
+      <HintPath>$(SPTPath)\BepInEx\core\BepInEx.Unity.IL2CPP.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppInterop.Runtime">
+      <HintPath>$(SPTPath)\BepInEx\core\Il2CppInterop.Runtime.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Assembly-CSharp">
-      <HintPath>$(ManagedPath)\Assembly-CSharp.dll</HintPath>
+      <HintPath>$(InteropPath)\Assembly-CSharp.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Comfort">
-      <HintPath>$(ManagedPath)\Comfort.dll</HintPath>
+      <HintPath>$(InteropPath)\Comfort.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="Comfort.Unity">
-      <HintPath>$(ManagedPath)\Comfort.Unity.dll</HintPath>
+      <HintPath>$(InteropPath)\Comfort.Unity.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2Cppmscorlib">
+      <HintPath>$(InteropPath)\Il2Cppmscorlib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppSystem">
+      <HintPath>$(InteropPath)\Il2CppSystem.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Il2CppSystem.Core">
+      <HintPath>$(InteropPath)\Il2CppSystem.Core.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="ItemComponent.Types">
-      <HintPath>$(ManagedPath)\ItemComponent.Types.dll</HintPath>
+      <HintPath>$(InteropPath)\ItemComponent.Types.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="ItemTemplate.Types">
-      <HintPath>$(ManagedPath)\ItemTemplate.Types.dll</HintPath>
+      <HintPath>$(InteropPath)\ItemTemplate.Types.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Sirenix.Serialization">
+      <HintPath>$(InteropPath)\Sirenix.Serialization.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine">
-      <HintPath>$(ManagedPath)\UnityEngine.dll</HintPath>
+      <HintPath>$(InteropPath)\UnityEngine.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(ManagedPath)\UnityEngine.CoreModule.dll</HintPath>
+      <HintPath>$(InteropPath)\UnityEngine.CoreModule.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
