@@ -2,43 +2,40 @@ using System;
 using System.Reflection;
 using EFT;
 using EFT.InventoryLogic;
-using SPT.Reflection.Patching;
+using HarmonyLib;
 
 namespace LMSPFikaFix.Patches
 {
-    // Every Player (yours, the copies of the other players, the bots) registers as a view
-    // of its inventory controller, which calls these two on every add and remove. They are
-    // explicit interface implementations, so no subclass can override them: Fika's
-    // ObservedPlayer empties OnItemAddedOrRemoved, which they call, but not these.
-
-    internal class ItemAddedPatch : ModulePatch
+    [HarmonyPatch]
+    internal static class ItemAddedPatch
     {
-        protected override MethodBase GetTargetMethod()
+        private static MethodBase TargetMethod()
         {
-            return PlayerImplementation.Of(typeof(IAddHandler), nameof(IAddHandler.OnItemAdded));
+            return PlayerImplementation.FindHandlerMethod(nameof(IAddHandler.OnItemAdded), typeof(AddItemEventArgs));
         }
 
-        [PatchPostfix]
+        [HarmonyPostfix]
         private static void Postfix(Player __instance, AddItemEventArgs __0)
         {
-            if (__0.Status == CommandStatus.Succeed)
+            if (__0 != null && __0.Status == CommandStatus.Succeed)
             {
                 WornArmor.OnItemMoved(__instance, __0.Item, __0.To, added: true);
             }
         }
     }
 
-    internal class ItemRemovedPatch : ModulePatch
+    [HarmonyPatch]
+    internal static class ItemRemovedPatch
     {
-        protected override MethodBase GetTargetMethod()
+        private static MethodBase TargetMethod()
         {
-            return PlayerImplementation.Of(typeof(IRemoveHandler), nameof(IRemoveHandler.OnItemRemoved));
+            return PlayerImplementation.FindHandlerMethod(nameof(IRemoveHandler.OnItemRemoved), typeof(RemoveItemEventArgs));
         }
 
-        [PatchPostfix]
+        [HarmonyPostfix]
         private static void Postfix(Player __instance, RemoveItemEventArgs __0)
         {
-            if (__0.Status == CommandStatus.Succeed)
+            if (__0 != null && __0.Status == CommandStatus.Succeed)
             {
                 WornArmor.OnItemMoved(__instance, __0.Item, __0.From, added: false);
             }
@@ -47,17 +44,21 @@ namespace LMSPFikaFix.Patches
 
     internal static class PlayerImplementation
     {
-        internal static MethodInfo Of(Type interfaceType, string methodName)
+        internal static MethodInfo FindHandlerMethod(string shortName, Type argType)
         {
-            InterfaceMapping map = typeof(Player).GetInterfaceMap(interfaceType);
-            for (int i = 0; i < map.InterfaceMethods.Length; i++)
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+            foreach (MethodInfo method in typeof(Player).GetMethods(flags))
             {
-                if (map.InterfaceMethods[i].Name == methodName)
+                if (method.Name == shortName || method.Name.EndsWith("." + shortName) || method.Name.EndsWith("_" + shortName))
                 {
-                    return map.TargetMethods[i];
+                    ParameterInfo[] parameters = method.GetParameters();
+                    if (parameters.Length == 1 && parameters[0].ParameterType == argType)
+                    {
+                        return method;
+                    }
                 }
             }
-            throw new MissingMethodException(typeof(Player).FullName, interfaceType.Name + "." + methodName);
+            throw new MissingMethodException(typeof(Player).FullName, shortName);
         }
     }
 }

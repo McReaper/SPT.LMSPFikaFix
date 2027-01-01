@@ -1,24 +1,20 @@
 using BepInEx;
 using BepInEx.Logging;
-using LMSPFikaFix.Patches;
+using BepInEx.Unity.IL2CPP;
+using HarmonyLib;
 
 namespace LMSPFikaFix
 {
-    // Officially requires Fika and LMSP (README, release, Forge page), but neither is a
-    // BepInDependency: a player without LMSP still needs the fix for the other players'
-    // swaps, since their game works out the hits it deals to them.
-    [BepInPlugin("com.mcreaper.lmspfikafix", "LMSP Fika Fix", "1.0.0")]
-    [BepInDependency("com.SPT.core", "4.0.0")]
-    public class Plugin : BaseUnityPlugin
+    [BepInPlugin("com.mcreaper.lmspfikafix", "LMSP Fika Fix", "2.0.0")]
+    public class Plugin : BasePlugin
     {
         internal static ManualLogSource LogSource;
 
-        private void Awake()
+        public override void Load()
         {
-            LogSource = Logger;
+            LogSource = Log;
 
-            new ItemAddedPatch().Enable();
-            new ItemRemovedPatch().Enable();
+            Harmony.CreateAndPatchAll(typeof(Plugin).Assembly, "com.mcreaper.lmspfikafix");
 
             LogSource.LogInfo("LMSP Fika Fix loaded");
         }

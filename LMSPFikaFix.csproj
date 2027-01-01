@@ -1,70 +1,37 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <TargetFramework>netstandard2.1</TargetFramework>
-    <AssemblyName>LMSPFikaFix</AssemblyName>
-    <RootNamespace>LMSPFikaFix</RootNamespace>
-    <Nullable>disable</Nullable>
-    <Version>1.0.0</Version>
-    <LangVersion>latest</LangVersion>
-    <Deterministic>true</Deterministic>
-    <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-  </PropertyGroup>
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<AssemblyName>LMSPFikaFix</AssemblyName>
+		<RootNamespace>LMSPFikaFix</RootNamespace>
+		<Nullable>disable</Nullable>
+		<Version>2.0.0</Version>
+		<LangVersion>latest</LangVersion>
+		<SPTPath>D:\Escape from Tarkov (SPT 5.0)</SPTPath>
+	</PropertyGroup>
 
-  <!-- Root of your SPT install. Override with: dotnet build -p:SPTPath="C:\SPT" -->
-  <PropertyGroup>
-    <SPTPath Condition=" '$(SPTPath)' == '' ">C:\spt 4.1.6</SPTPath>
-    <ManagedPath>$(SPTPath)\EscapeFromTarkov_Data\Managed</ManagedPath>
-  </PropertyGroup>
+	<ItemGroup>
+		<Reference Include="$(SPTPath)\BepInEx\core\0Harmony.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\core\BepInEx.Core.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\core\BepInEx.Unity.Common.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\core\BepInEx.Unity.IL2CPP.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\core\Il2CppInterop.Runtime.dll" Private="false" />
 
-  <!-- No reference to Fika or LMSP: the fix only uses the game's own types. -->
-  <ItemGroup>
-    <Reference Include="0Harmony">
-      <HintPath>$(SPTPath)\BepInEx\core\0Harmony.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="BepInEx">
-      <HintPath>$(SPTPath)\BepInEx\core\BepInEx.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="spt-reflection">
-      <HintPath>$(SPTPath)\BepInEx\plugins\spt\spt-reflection.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Assembly-CSharp">
-      <HintPath>$(ManagedPath)\Assembly-CSharp.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Comfort">
-      <HintPath>$(ManagedPath)\Comfort.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="Comfort.Unity">
-      <HintPath>$(ManagedPath)\Comfort.Unity.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="ItemComponent.Types">
-      <HintPath>$(ManagedPath)\ItemComponent.Types.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="ItemTemplate.Types">
-      <HintPath>$(ManagedPath)\ItemTemplate.Types.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine">
-      <HintPath>$(ManagedPath)\UnityEngine.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="UnityEngine.CoreModule">
-      <HintPath>$(ManagedPath)\UnityEngine.CoreModule.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-  </ItemGroup>
+		<Reference Include="$(SPTPath)\BepInEx\interop\Assembly-CSharp.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\Comfort.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\Comfort.Unity.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\Il2Cppmscorlib.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\Il2CppSystem.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\Il2CppSystem.Core.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\ItemComponent.Types.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\ItemTemplate.Types.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\Sirenix.Serialization.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\UnityEngine.dll" Private="false" />
+		<Reference Include="$(SPTPath)\BepInEx\interop\UnityEngine.CoreModule.dll" Private="false" />
+	</ItemGroup>
 
-  <!-- Opt-in: dotnet build -p:InstallToSPT=true copies the DLL into BepInEx\plugins -->
-  <Target Name="InstallToSPT" AfterTargets="Build" Condition=" '$(InstallToSPT)' == 'true' ">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(SPTPath)\BepInEx\plugins" />
-  </Target>
+	<Target Name="CopyDllAfterBuild" AfterTargets="Build">
+		<Copy SourceFiles="$(OutputPath)$(AssemblyName).dll" DestinationFolder="$(SPTPath)\BepInEx\plugins" />
+	</Target>
+
 </Project>
